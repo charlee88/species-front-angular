@@ -27,7 +27,7 @@
     "graphology-communities-louvain": "^2.0.2",
     "graphology-layout-forceatlas2": "^0.10.1",
     "histogram-chart": "file:local-packages/histogram-chart-0.0.8.tgz",
-    "mapa-maplibre": "file:local-packages/mapa-maplibre-0.0.19.tgz",
+    "mapa-maplibre": "file:local-packages/mapa-maplibre-0.0.21.tgz",
     "maplibre-gl": "^5.6.1",
     "red-species": "file:local-packages/red-species-0.0.2.tgz",
     "region-selector": "file:local-packages/region-selector-0.0.5.tgz",
