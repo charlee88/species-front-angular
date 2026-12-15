@@ -145,6 +145,10 @@ export class ResultadosStepComponent {
 
   /* ===== Descargas del mapa de Resultados (como la versión estable) ===== */
 
+  /** Fecha y hora en el nombre de los CSV/Excel de las tablas, igual que las
+   *  demás descargas (evita que se encimen como "archivo (1).csv"). */
+  get exportStamp(): string { return fileStamp(); }
+
   /** Payload del último análisis: los registros del target se piden con el
    *  mismo target, filtros y celdas borradas. */
   private lastRunPayload: EpsScrPayload | null = null;

@@ -187,7 +187,7 @@
       [uuid]="uuidDecil"
       [decile]="state.selectedDecile"
       [metric]="'epsilon'"
-      exportName="nicho_deciles"
+      [exportName]="'nicho_deciles_' + exportStamp"
       [exportTitle]="'ni.r.decExport' | t"
       [loading]="state.isAnalyzingNiche">
     </tabla-species>
@@ -218,7 +218,7 @@
     <tabla-species
       [autoFetch]="false"
       [rowsFromMap]="state.tableRows"
-      exportName="nicho_relaciones"
+      [exportName]="'nicho_relaciones_' + exportStamp"
       [exportTitle]="'ni.r.relExport' | t"
       [loading]="state.isAnalyzingNiche">
     </tabla-species>
