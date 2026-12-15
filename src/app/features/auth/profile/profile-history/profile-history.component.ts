@@ -8,6 +8,7 @@ import { PendingRerunService } from '../../../../core/nicho-rerun/pending-rerun.
 import { PendingNetRerunService } from '../../../../core/redes-rerun/pending-net-rerun.service';
 import type { NetPayload } from '../../../redes/state/net-analysis.models';
 import { SOURCE_LABELS } from '../../../nicho-ecologico/state/nicho-analysis.models';
+import { prettyRelationQuery } from '../../../nicho-ecologico/state/relation-query.utils';
 import { describeTargetFilters } from '../../../nicho-ecologico/resultados-step/resultados-step.component';
 import { PagerComponent, pageSlice } from '../../../../shared/pager/pager.component';
 
@@ -93,15 +94,16 @@ export class ProfileHistoryComponent implements OnInit {
   /** Qué taxón/grupo se seleccionó como target, ej. "clase = Mammalia"
    *  (la fuente ya se muestra en contextLines, no se repite aquí). */
   targetSummary(row: AnalysisHistoryRow): string {
-    return row.payload?.target?.[0]?.q || this.i18n.t('ni.none');
+    const q = row.payload?.target?.[0]?.q;
+    return q ? prettyRelationQuery(q, this.i18n) : this.i18n.t('ni.none');
   }
 
   /** Redes: una línea por grupo de nodos ("Fuente — SNIB: genero = Aedes"). */
   netLines(row: AnalysisHistoryRow, group: 'fuente' | 'destino'): string[] {
     const saved = row.meta?.[group];
     const lines = saved?.length
-      ? saved.map(l => `${l.source}: ${l.values}`)
-      : ((group === 'fuente' ? row.payload?.source : row.payload?.target) ?? []).map(q => `${this.sourceLabel(q.id_source)}: ${q.q}`);
+      ? saved.map(l => `${l.source}: ${prettyRelationQuery(l.values, this.i18n)}`)
+      : ((group === 'fuente' ? row.payload?.source : row.payload?.target) ?? []).map(q => `${this.sourceLabel(q.id_source)}: ${prettyRelationQuery(q.q, this.i18n)}`);
     return lines.length ? lines : ['—'];
   }
 

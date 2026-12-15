@@ -7,7 +7,7 @@ import type { TaxonNavigatorSnapshot } from 'taxon-navigator';
 import type { RedEdge } from 'red-species';
 import { environment } from '../../../../environments/environment';
 import { DEFAULT_TARGET_FILTERS, RelationQuery, SOURCE_LABELS, TargetFilters } from '../../nicho-ecologico/state/nicho-analysis.models';
-import { sourcesToRelationQueries } from '../../nicho-ecologico/state/relation-query.utils';
+import { prettyRelationQuery, sourcesToRelationQueries } from '../../nicho-ecologico/state/relation-query.utils';
 import type { IssueAnalysisContext } from '../../../core/issues/issue-context.service';
 import type { AnalysisHistoryMeta } from '../../../core/analysis-history/analysis-history.models';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -177,19 +177,8 @@ export class NetAnalysisStateService {
     return `${head} › ${children.slice(0, 6).join(', ')}${more}`;
   }
 
-  /** "idfuente = 1; layer = bio001, bio012" → "Capa: bio001, bio012" (idfuente solo
-   *  cuenta como "Todas las variables" si no hay otra condición). */
   private prettyQuery(q: string): string {
-    const parts = q.split(';').map(p => p.trim()).filter(Boolean)
-      .map(p => /^([\wáéíóúñ]+)\s*=\s*(.+)$/i.exec(p))
-      .map((m, i) => m ? { level: m[1].toLowerCase(), value: m[2] } : { level: '', value: q.split(';')[i].trim() });
-    const rest = parts.filter(p => p.level !== 'idfuente');
-    if (rest.length === 0) return this.i18n.t('red.s.allLayers');
-    return rest.map(p => {
-      if (p.level === 'layer') return this.i18n.t('red.s.layer', { v: p.value });
-      if (!p.level) return p.value;
-      return `${this.levelLabel(p.level)}: ${p.value}`;
-    }).join(' · ');
+    return prettyRelationQuery(q, this.i18n);
   }
 
   private levelLabel(level: string): string {
@@ -308,7 +297,8 @@ export class NetAnalysisStateService {
 
   /** Calcula la red; con sesión, el backend la guarda en el historial con este resumen legible. */
   run(payload: NetPayload): Observable<NetResult> {
-    const lines = (g: NetGroup) => this.queries(g).map(q => ({ source: this.sourceLabel(q.id_source), values: q.q }));
+    // Etiquetas legibles (las mismas del resumen) para el historial.
+    const lines = (g: NetGroup) => this.chips(g).map(c => ({ source: c.source, values: c.value }));
     const meta: AnalysisHistoryMeta = {
       tipo: 'redes',
       taxonomySourceId: this.taxonomySourceId,

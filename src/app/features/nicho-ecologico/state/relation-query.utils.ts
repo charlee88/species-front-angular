@@ -108,3 +108,31 @@ export function sourcesToRelationQueries(sources: CovariableSource[]): RelationQ
   }
   return out;
 }
+
+/** Lo mínimo de I18nService que usa prettyRelationQuery (evita acoplar el util al servicio). */
+export interface QueryLabelI18n {
+  t(key: string, params?: Record<string, unknown>): string;
+  level(level: string): string;
+}
+
+/**
+ * Consulta de middleware_datasources en texto legible:
+ * "genero = Aedes" → "Género: Aedes"; "idfuente = 1; layer = bio001, bio012" →
+ * "Capa: bio001, bio012"; "idfuente = 1" solo → "Todas las variables".
+ * Las partes que no son "nivel = valor" se dejan tal cual (textos ya legibles).
+ */
+export function prettyRelationQuery(q: string, i18n: QueryLabelI18n): string {
+  const raw = String(q ?? '').split(';').map(p => p.trim()).filter(Boolean);
+  const parts = raw.map(p => {
+    const m = /^([\wáéíóúñ]+)\s*=\s*(.+)$/i.exec(p);
+    return m ? { level: m[1].toLowerCase(), value: m[2] } : { level: '', value: p };
+  });
+  const rest = parts.filter(p => p.level !== 'idfuente');
+  if (parts.length > 0 && rest.length === 0) return i18n.t('red.s.allLayers');
+  const cap = (s: string) => s.replace(/^./, ch => ch.toUpperCase());
+  return rest.map(p => {
+    if (p.level === 'layer') return i18n.t('red.s.layer', { v: p.value });
+    if (!p.level) return p.value;
+    return `${cap(i18n.level(p.level))}: ${p.value}`;
+  }).join(' · ');
+}

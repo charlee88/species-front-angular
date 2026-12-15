@@ -321,7 +321,13 @@ export class NicheAnalysisStateService {
    *  Devuelve null y deja validationMessages listos si falta algo. */
   buildEpsScrPayload(): EpsScrPayload | null {
     const pre = this.preloadedPayload;
-    if (pre && !this.preloadedTargetEdited && !this.preloadedCovarsEdited) {
+    // Colecciones propias agregadas después de un Re-ejecutar (Mis datos → "Usar
+    // mi selección"): se suman a las covariables cargadas, que se ven en pantalla
+    // junto con ellas. Antes se ignoraban y el análisis corría sin ellas.
+    const extraTerceros = this.covarTerceros
+      .filter(c => !(pre?.covars ?? []).some(q => q.id_source === 'terceros' && Number(q.id_data) === c.id_data))
+      .map(c => this.buildTerceroRelationQuery(c));
+    if (pre && !this.preloadedTargetEdited && !this.preloadedCovarsEdited && extraTerceros.length === 0) {
       this.clearValidation();
       return this.withAnalysisOptions(pre);
     }
@@ -334,7 +340,7 @@ export class NicheAnalysisStateService {
     }
 
     const target = usePreTarget ? pre!.target : this.buildTargetQueries();
-    const covars = this.usingPreloadedCovars ? pre!.covars : this.buildCovarsQueries();
+    const covars = this.usingPreloadedCovars ? [...pre!.covars, ...extraTerceros] : this.buildCovarsQueries();
 
     const errs: string[] = [];
     if (target.length === 0) errs.push(this.i18n.t('ni.v.target'));

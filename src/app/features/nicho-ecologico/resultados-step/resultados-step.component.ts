@@ -77,11 +77,15 @@ export class ResultadosStepComponent {
 
   get covariablesSummary(): { source: string; values: string }[] {
     if (this.state.usingPreloadedCovars) {
-      if (this.state.preloadedMeta?.covars?.length) return this.state.preloadedMeta.covars;
-      return (this.state.preloadedPayload!.covars ?? []).map(c => ({
-        source: this.state.sourceLabel(c.id_source),
-        values: c.q || this.i18n.t('ni.none')
-      }));
+      const preCovars = this.state.preloadedPayload!.covars ?? [];
+      const base = this.state.preloadedMeta?.covars?.length
+        ? this.state.preloadedMeta.covars
+        : preCovars.map(c => ({ source: this.state.sourceLabel(c.id_source), values: c.q || this.i18n.t('ni.none') }));
+      // Colecciones propias agregadas después del Re-ejecutar (también van en el payload).
+      const extra = this.state.covarTerceros
+        .filter(c => !preCovars.some(q => q.id_source === 'terceros' && Number(q.id_data) === c.id_data))
+        .map(c => ({ source: this.state.sourceLabel('terceros'), values: c.nombre_datos }));
+      return [...base, ...extra];
     }
     const taxonSummaries = this.state.taxonSel2Sources.map(src => {
       const label = this.state.sourceLabel(src.source_id);
