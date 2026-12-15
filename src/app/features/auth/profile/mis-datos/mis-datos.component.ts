@@ -30,6 +30,33 @@ function isNumeric(value: unknown): boolean {
   return !isNaN(value as any) && !isNaN(parseFloat(value as string));
 }
 
+/** eventdate aceptada (igual que el middleware): dd/mm/aaaa o aaaa-mm-dd, y que la fecha exista. */
+export function isValidEventDate(v: string): boolean {
+  let m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);
+  let d: number, mo: number, y: number;
+  if (m) { d = +m[1]; mo = +m[2]; y = +m[3]; }
+  else if ((m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else return false;
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+}
+
+/** Texto de cada celda tal como debe validarse. CSV: el texto original (sin que
+ *  SheetJS adivine fechas: convertía 02/03/2020 en "2/2/20" y el backend la
+ *  cambiaba por la fecha de hoy). Excel: las celdas de tipo fecha como dd/mm/aaaa. */
+function readSheet(data: Uint8Array, isCsv: boolean): Record<string, unknown>[] {
+  const workbook = XLSX.read(data, { type: 'array', raw: isCsv, cellDates: true });
+  const sheet = workbook.Sheets[workbook.SheetNames[0]];
+  for (const key of Object.keys(sheet)) {
+    const cell = sheet[key] as XLSX.CellObject;
+    if (key[0] !== '!' && cell?.t === 'd' && cell.v instanceof Date) {
+      const dt = cell.v;
+      cell.w = `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`;
+    }
+  }
+  return XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '', raw: false });
+}
+
 function validateRows(rows: OccUploadRow[], t: (key: string, params: Record<string, number | string>) => string): string[] {
   const errors: string[] = [];
   const firstLine = new Map<string, number>(); // occurrenceid → primera línea donde aparece
@@ -57,6 +84,10 @@ function validateRows(rows: OccUploadRow[], t: (key: string, params: Record<stri
     const lon = parseFloat(item.decimallongitude);
     if (!isNumeric(item.decimallongitude) || lon < -180 || lon > 180) {
       errors.push(t('data.e.lon', { line }));
+    }
+
+    if (item.eventdate && !isValidEventDate(item.eventdate)) {
+      errors.push(t('data.e.date', { line, value: item.eventdate }));
     }
   });
 
@@ -220,9 +251,7 @@ export class MisDatosComponent implements OnInit {
     reader.onload = (e) => {
       try {
         const data = new Uint8Array(e.target?.result as ArrayBuffer);
-        const workbook = XLSX.read(data, { type: 'array' });
-        const sheet = workbook.Sheets[workbook.SheetNames[0]];
-        const raw = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '', raw: false });
+        const raw = readSheet(data, /\.(csv|txt)$/i.test(file.name));
 
         this.parsedRows = raw.map((row, index) => this.mapRow(row, index));
         this.metadataColumns = Array.from(new Set(this.parsedRows.flatMap((row) => Object.keys(row.metadata))));
