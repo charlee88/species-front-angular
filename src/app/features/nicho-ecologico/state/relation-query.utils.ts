@@ -136,3 +136,12 @@ export function prettyRelationQuery(q: string, i18n: QueryLabelI18n): string {
     return `${cap(i18n.level(p.level))}: ${p.value}`;
   }).join(' · ');
 }
+
+/** Nombre legible de una región de meshandregions_db. Las conocidas (1–4) se
+ *  traducen; si no, el nombre de la base con ";" como " + ". */
+export function regionDisplayName(regionId: number, apiName: string | null | undefined, i18n: { t: (k: string) => string }): string | null {
+  const key = 'ni.regionName.' + regionId;
+  const t = i18n.t(key);
+  if (t && t !== key) return t;
+  return apiName ? apiName.split(';').map(x => x.trim()).join(' + ') : null;
+}

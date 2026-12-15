@@ -53,7 +53,9 @@ export class GrupoStepComponent {
     this.state.setTaxonomySource(Number(id));
   }
 
-  onRegionSelected(regionId: number): void {
+  onRegionSelected(rawId: number | string): void {
+    // region-selector emite el value del <select> (string) al cambiar de región.
+    const regionId = Number(rawId);
     if (this.state.regionId === regionId) return;
     this.state.regionId = regionId;
     this.state.resolveRegionName(regionId);

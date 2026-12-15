@@ -83,7 +83,9 @@ export class TargetStepComponent implements OnInit {
     this.state.clearValidation();
   }
 
-  onRegionSelected(regionId: number): void {
+  onRegionSelected(rawId: number | string): void {
+    // region-selector emite el value del <select> (string) al cambiar de región.
+    const regionId = Number(rawId);
     if (this.state.regionId === regionId) return;
 
     this.state.regionId = regionId;

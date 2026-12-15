@@ -21,7 +21,7 @@ import type { TaxonSelectorSnapshot } from 'taxon-selector';
 import type { TaxonNavigatorSnapshot } from 'taxon-navigator';
 import type { AnalysisHistoryMeta } from '../../../core/analysis-history/analysis-history.models';
 import type { IssueAnalysisContext } from '../../../core/issues/issue-context.service';
-import { buildQFromSplist, buildRelationQuery, buildSplistFrom, sourcesToRelationQueries } from './relation-query.utils';
+import { buildQFromSplist, buildRelationQuery, buildSplistFrom, regionDisplayName, sourcesToRelationQueries } from './relation-query.utils';
 
 /**
  * Estado compartido del asistente de 3 pasos (Target / Covariables / Resultados).
@@ -232,8 +232,8 @@ export class NicheAnalysisStateService {
       .post<{ regions: { id: number; name: string }[] }>(`${environment.apiBaseUrl}/mdf/getCatArea`, body)
       .subscribe({
         next: (res) => {
-          const match = (res?.regions ?? []).find(r => r.id === regionId);
-          this.regionName = match?.name ?? null;
+          const match = (res?.regions ?? []).find(r => Number(r.id) === Number(regionId));
+          this.regionName = match ? regionDisplayName(Number(regionId), match.name, this.i18n) : null;
         },
         error: () => { this.regionName = null; }
       });

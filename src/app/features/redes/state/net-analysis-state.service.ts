@@ -7,7 +7,7 @@ import type { TaxonNavigatorSnapshot } from 'taxon-navigator';
 import type { RedEdge } from 'red-species';
 import { environment } from '../../../../environments/environment';
 import { DEFAULT_TARGET_FILTERS, RelationQuery, SOURCE_LABELS, TargetFilters } from '../../nicho-ecologico/state/nicho-analysis.models';
-import { prettyRelationQuery, sourcesToRelationQueries } from '../../nicho-ecologico/state/relation-query.utils';
+import { prettyRelationQuery, regionDisplayName, sourcesToRelationQueries } from '../../nicho-ecologico/state/relation-query.utils';
 import type { IssueAnalysisContext } from '../../../core/issues/issue-context.service';
 import type { AnalysisHistoryMeta } from '../../../core/analysis-history/analysis-history.models';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -100,7 +100,10 @@ export class NetAnalysisStateService {
     this.http
       .post<{ regions: { id: number; name: string }[] }>(`${environment.apiBaseUrl}/mdf/getCatArea`, { source_id: this.taxonomySourceId })
       .subscribe({
-        next: (res) => { this.regionName = (res?.regions ?? []).find(r => r.id === regionId)?.name ?? null; },
+        next: (res) => {
+          const match = (res?.regions ?? []).find(r => Number(r.id) === Number(regionId));
+          this.regionName = match ? regionDisplayName(Number(regionId), match.name, this.i18n) : null;
+        },
         error: () => { this.regionName = null; },
       });
   }

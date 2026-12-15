@@ -6,7 +6,7 @@ export const NICHO_I18N: Translations = {
   es: {
     // Comunes
     'ni.none': 'Sin selección', 'ni.yes': 'sí', 'ni.no': 'no', 'ni.processing': 'Procesando…', 'ni.loading': 'Cargando…',
-    'ni.close': 'Cerrar', 'ni.cell': 'Celda {id}', 'ni.source': 'Fuente #{id}', 'ni.region': 'Región #{id}', 'ni.myData': 'Mis datos',
+    'ni.close': 'Cerrar', 'ni.cell': 'Celda {id}', 'ni.source': 'Fuente #{id}', 'ni.region': 'Región #{id}', 'ni.regionName.1': 'México', 'ni.regionName.2': 'Estados Unidos', 'ni.regionName.3': 'Canadá', 'ni.regionName.4': 'México + EE. UU. + Canadá', 'ni.myData': 'Mis datos',
     'ni.remove': 'Quitar', 'ni.delete': 'Eliminar',
     // Target
     'ni.t.title': 'Target', 'ni.t.area': 'Selector de Área (Target)',
@@ -138,7 +138,7 @@ export const NICHO_I18N: Translations = {
   },
   en: {
     'ni.none': 'No selection', 'ni.yes': 'yes', 'ni.no': 'no', 'ni.processing': 'Processing…', 'ni.loading': 'Loading…',
-    'ni.close': 'Close', 'ni.cell': 'Cell {id}', 'ni.source': 'Source #{id}', 'ni.region': 'Region #{id}', 'ni.myData': 'My data',
+    'ni.close': 'Close', 'ni.cell': 'Cell {id}', 'ni.source': 'Source #{id}', 'ni.region': 'Region #{id}', 'ni.regionName.1': 'Mexico', 'ni.regionName.2': 'United States', 'ni.regionName.3': 'Canada', 'ni.regionName.4': 'Mexico + US + Canada', 'ni.myData': 'My data',
     'ni.remove': 'Remove', 'ni.delete': 'Delete',
     'ni.t.title': 'Target', 'ni.t.area': 'Area selector (Target)',
     'ni.t.tercero.title': 'Target: your uploaded data',
@@ -264,7 +264,7 @@ export const NICHO_I18N: Translations = {
   },
   pt: {
     'ni.none': 'Sem seleção', 'ni.yes': 'sim', 'ni.no': 'não', 'ni.processing': 'Processando…', 'ni.loading': 'Carregando…',
-    'ni.close': 'Fechar', 'ni.cell': 'Célula {id}', 'ni.source': 'Fonte #{id}', 'ni.region': 'Região #{id}', 'ni.myData': 'Meus dados',
+    'ni.close': 'Fechar', 'ni.cell': 'Célula {id}', 'ni.source': 'Fonte #{id}', 'ni.region': 'Região #{id}', 'ni.regionName.1': 'México', 'ni.regionName.2': 'Estados Unidos', 'ni.regionName.3': 'Canadá', 'ni.regionName.4': 'México + EUA + Canadá', 'ni.myData': 'Meus dados',
     'ni.remove': 'Remover', 'ni.delete': 'Excluir',
     'ni.t.title': 'Target', 'ni.t.area': 'Seletor de área (Target)',
     'ni.t.tercero.title': 'Target: seus dados carregados',
