@@ -30,14 +30,23 @@ function isNumeric(value: unknown): boolean {
   return !isNaN(value as any) && !isNaN(parseFloat(value as string));
 }
 
-function validateRows(rows: OccUploadRow[], t: (key: string, params: Record<string, number>) => string): string[] {
+function validateRows(rows: OccUploadRow[], t: (key: string, params: Record<string, number | string>) => string): string[] {
   const errors: string[] = [];
+  const firstLine = new Map<string, number>(); // occurrenceid → primera línea donde aparece
 
   rows.forEach((item, index) => {
     const line = index + 1;
 
     if (item.occurrenceid && CHAR_FORMAT.test(item.occurrenceid)) {
       errors.push(t('data.e.id', { line }));
+    }
+
+    // Ids repetidos: se rechazan para que la colección no tenga registros duplicados.
+    const id = String(item.occurrenceid ?? '').trim();
+    if (id) {
+      const first = firstLine.get(id);
+      if (first !== undefined) errors.push(t('data.e.dup', { line, id, first }));
+      else firstLine.set(id, line);
     }
 
     const lat = parseFloat(item.decimallatitude);
