@@ -136,6 +136,66 @@ export class NetAnalysisStateService {
     return [...fromSelector, ...this.terceros[group].map(t => this.terceroQuery(t))];
   }
 
+  /** Fichas legibles de lo elegido en un grupo, una por fuente: "Clase: Mammalia",
+   *  "Fuente: worldclim… › Annual Mean Temperature, Annual Precipitation".
+   *  Usa los nombres del navegador (como el resumen de Nicho); sin él (Re-ejecutar
+   *  desde el historial) se arma con la consulta, sin repetir la fuente completa. */
+  chips(group: NetGroup): { source: string; value: string }[] {
+    const out: { source: string; value: string }[] = [];
+    const bySource = new Map<string, RelationQuery[]>();
+    for (const q of this.queries(group)) {
+      if (q.id_source === 'terceros') {
+        out.push({ source: this.sourceLabel(q.id_source), value: q.q.replace(/^[^:]*:\s*/, '') });
+        continue;
+      }
+      const k = String(q.id_source);
+      bySource.set(k, [...(bySource.get(k) ?? []), q]);
+    }
+    for (const [k, qs] of bySource) {
+      const source = this.sourceLabel(qs[0].id_source);
+      const nav = this.navigatorLabel(group, Number(k));
+      if (nav) { out.push({ source, value: nav }); continue; }
+      for (const q of qs) out.push({ source, value: this.prettyQuery(q.q) });
+    }
+    return out;
+  }
+
+  private navigatorLabel(group: NetGroup, sourceId: number): string | null {
+    const st: any = (this.navigatorState[group] as any)?.states?.[sourceId];
+    const start = st?.parentTrail?.[0];
+    const label = (start?.label ?? '').toString().trim();
+    if (!label) return null;
+    const head = start?.level ? `${this.levelLabel(start.level)}: ${label}` : label;
+    const sel = st?.selectedByLevel ?? {};
+    const children: string[] = [];
+    Object.keys(sel)
+      .filter(k => Number(k) >= 0)
+      .sort((a, b) => Number(a) - Number(b))
+      .forEach(k => Object.values(sel[k] ?? {}).forEach(v => children.push(String(v))));
+    if (children.length === 0) return head;
+    const more = children.length > 6 ? ` (+${children.length - 6})` : '';
+    return `${head} › ${children.slice(0, 6).join(', ')}${more}`;
+  }
+
+  /** "idfuente = 1; layer = bio001, bio012" → "Capa: bio001, bio012" (idfuente solo
+   *  cuenta como "Todas las variables" si no hay otra condición). */
+  private prettyQuery(q: string): string {
+    const parts = q.split(';').map(p => p.trim()).filter(Boolean)
+      .map(p => /^([\wáéíóúñ]+)\s*=\s*(.+)$/i.exec(p))
+      .map((m, i) => m ? { level: m[1].toLowerCase(), value: m[2] } : { level: '', value: q.split(';')[i].trim() });
+    const rest = parts.filter(p => p.level !== 'idfuente');
+    if (rest.length === 0) return this.i18n.t('red.s.allLayers');
+    return rest.map(p => {
+      if (p.level === 'layer') return this.i18n.t('red.s.layer', { v: p.value });
+      if (!p.level) return p.value;
+      return `${this.levelLabel(p.level)}: ${p.value}`;
+    }).join(' · ');
+  }
+
+  private levelLabel(level: string): string {
+    return this.i18n.level(level).replace(/^./, ch => ch.toUpperCase());
+  }
+
   /** Colección propia como consulta: middleware_datasources la resuelve con la sesión. */
   private terceroQuery(t: TerceroRef): RelationQuery {
     return { id_source: 'terceros', id_data: t.id_data, q: `${this.i18n.t('ni.myData')}: ${t.nombre_datos}`, offset: 0, limit: 0 };
@@ -284,10 +344,19 @@ export class NetAnalysisStateService {
       `${environment.apiBaseUrl}/mdf/getNetCells`, { uuid: this.result?.uuid, nodes: nodeIds });
   }
 
-  csvUrl(minAbsEps: number, cuantil: number | null = null): string | null {
-    return this.result
-      ? `${environment.apiBaseUrl}/mdf/getNetCsv?uuid=${this.result.uuid}&min_abs_eps=${minAbsEps}${cuantil ? `&cuantil=${cuantil}` : ''}`
-      : null;
+  /** CSV con los mismos filtros que la red mostrada (umbral, signo, barra o cuantil). */
+  csvUrl(opts: { minAbsEps: number; signo?: string; cuantil?: number | null; barra?: { desde: number; hasta: number } | null }): string | null {
+    if (!this.result) return null;
+    const p = new URLSearchParams({ uuid: this.result.uuid, min_abs_eps: String(opts.minAbsEps) });
+    if (opts.barra) {
+      p.set('eps_desde', String(opts.barra.desde));
+      p.set('eps_hasta', String(opts.barra.hasta));
+    } else if (opts.cuantil) {
+      p.set('cuantil', String(opts.cuantil));
+    } else if (opts.signo && opts.signo !== 'ambos') {
+      p.set('signo', opts.signo);
+    }
+    return `${environment.apiBaseUrl}/mdf/getNetCsv?${p.toString()}`;
   }
 
   /** Configuración para "Reportar un problema". */

@@ -45,7 +45,7 @@ export class GrupoStepComponent {
 
   /** Resumen de lo elegido en este grupo (una línea por fuente). */
   get chosen(): { source: string; q: string }[] {
-    return this.state.queries(this.grupo).map(q => ({ source: this.state.sourceLabel(q.id_source), q: q.q }));
+    return this.state.chips(this.grupo).map(c => ({ source: c.source, q: c.value }));
   }
 
   // ===== Área (solo Fuente) =====

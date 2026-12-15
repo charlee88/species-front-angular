@@ -74,6 +74,7 @@ export class RedesResultadosStepComponent implements OnInit {
   /** Pares con |ε| ≥ umbral según el histograma (todos los pares, no solo los dibujados). */
   histAboveThreshold = 0;
   private histBins: NetHistogramBin[] = [];
+  private rawBins: NetHistogramBin[] = [];
   /** Barra elegida en el histograma: la red muestra solo las aristas de ese rango de ε. */
   barRange: NetHistogramBin | null = null;
   /** La barra elegida cae entera bajo el |ε| mínimo que se guarda: no hay aristas que mostrar. */
@@ -124,22 +125,9 @@ export class RedesResultadosStepComponent implements OnInit {
 
   // ===== Resumen (igual que el de Nicho) =====
 
-  /** Una ficha por fuente de un grupo: "Género: Aedes", "Capa: bio001"… */
+  /** Una ficha por fuente de un grupo: "Clase: Mammalia", "Capa: …". */
   groupChips(group: 'fuente' | 'destino'): { source: string; value: string }[] {
-    return this.state.queries(group).flatMap(q =>
-      q.q.split(';').map(part => part.trim()).filter(Boolean).map(part => ({
-        source: this.state.sourceLabel(q.id_source),
-        value: this.prettyCondition(part),
-      })));
-  }
-
-  private prettyCondition(part: string): string {
-    const m = /^([\wáéíóúñ]+)\s*=\s*(.+)$/i.exec(part);
-    if (!m) return part;
-    const [, level, value] = m;
-    if (level.toLowerCase() === 'idfuente') return this.i18n.t('red.s.allLayers');
-    if (level.toLowerCase() === 'layer') return this.i18n.t('red.s.layer', { v: value });
-    return `${this.i18n.level(level).replace(/^./, ch => ch.toUpperCase())}: ${value}`;
+    return this.state.chips(group);
   }
 
   get filtersChips(): string[] {
@@ -174,7 +162,8 @@ export class RedesResultadosStepComponent implements OnInit {
     this.corteEps = null;
     this.barRange = null;
     this.barNotStored = false;
-    this.histBins = this.compactBins(r.stats.histograma);
+    this.rawBins = r.stats.histograma ?? [];
+    this.histBins = this.compactBins(this.rawBins);
     this.updateHistogram();
     this.clearSelection();
   }
@@ -222,17 +211,23 @@ export class RedesResultadosStepComponent implements OnInit {
 
   // ===== Histograma de ε (todos los pares) =====
 
-  /** Junta barras vecinas de dos en dos hasta que queden ≤ MAX_HIST_BARS. */
+  /** Barras del histograma con ancho fijo (0.5, 1, 2, 4…) alineadas a 0 y sin
+   *  huecos, hasta que queden ≤ MAX_HIST_BARS. El middleware solo manda las
+   *  barras con pares: juntarlas "de dos en dos" mezclaba rangos no vecinos y
+   *  dejaba barras que cruzaban el umbral (el conteo de abajo no cuadraba). */
   private compactBins(bins: NetHistogramBin[]): NetHistogramBin[] {
-    let out = bins.slice();
-    while (out.length > MAX_HIST_BARS) {
-      const merged: NetHistogramBin[] = [];
-      for (let i = 0; i < out.length; i += 2) {
-        const a = out[i];
-        const b = out[i + 1];
-        merged.push(b ? { desde: a.desde, hasta: b.hasta, count: a.count + b.count } : a);
-      }
-      out = merged;
+    if (bins.length === 0) return [];
+    const base = Math.max(bins[0].hasta - bins[0].desde, 0.5);
+    const min = Math.min(...bins.map(b => b.desde));
+    const max = Math.max(...bins.map(b => b.hasta));
+    let w = base;
+    while (Math.ceil(max / w) - Math.floor(min / w) > MAX_HIST_BARS) w *= 2;
+    const start = Math.floor(min / w);
+    const out: NetHistogramBin[] = [];
+    for (let k = start; k * w < max; k++) out.push({ desde: k * w, hasta: (k + 1) * w, count: 0 });
+    for (const b of bins) {
+      const idx = Math.floor((b.desde + 1e-9) / w) - start;
+      if (out[idx]) out[idx].count += b.count;
     }
     return out;
   }
@@ -280,7 +275,8 @@ export class RedesResultadosStepComponent implements OnInit {
       const neg = this.signo !== 'positivo' && b.hasta <= -this.minAbsEps;
       return pos || neg;
     };
-    this.histAboveThreshold = this.histBins.filter(passes).reduce((s, b) => s + b.count, 0);
+    // Se cuenta con las barras originales (0.5 de ancho): una barra compactada puede cruzar el umbral.
+    this.histAboveThreshold = this.rawBins.filter(passes).reduce((s, b) => s + b.count, 0);
     // Con una barra elegida solo esa se marca (▶); si no, las que pasan el umbral (●).
     const mark = (b: NetHistogramBin) => this.barRange
       ? (b.desde === this.barRange.desde && b.hasta === this.barRange.hasta ? '▶ ' : '')
@@ -432,7 +428,7 @@ export class RedesResultadosStepComponent implements OnInit {
   }
 
   get csvUrl(): string | null {
-    return this.state.csvUrl(this.minAbsEps, this.barRange ? null : this.cuantil);
+    return this.state.csvUrl({ minAbsEps: this.minAbsEps, signo: this.signo, cuantil: this.cuantil, barra: this.barRange });
   }
 
   goBack(): void {
