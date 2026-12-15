@@ -257,7 +257,13 @@ export class ResultadosStepComponent {
   /** Nombre legible de una covariable (mismo criterio que la tabla de resultados). */
   covarLabel(meta: any): string {
     const name = meta?.especie ?? meta?.species ?? meta?.label ?? meta?.layer ?? meta?.descripcion ?? meta?.nombre_datos;
-    if (name) return String(name);
+    if (name) {
+      // DEM no trae el rango en label (WorldClim sí): se agrega para distinguir los bins.
+      const min = Number(meta?.min_value), max = Number(meta?.max_value);
+      const withRange = meta?.min_value != null && meta?.max_value != null && Number.isFinite(min) && Number.isFinite(max)
+        && !String(name).includes('[');
+      return withRange ? `${name} [${min.toFixed(2)} : ${max.toFixed(2)}]` : String(name);
+    }
     const levels = ['genero', 'familia', 'orden', 'clase', 'phylum', 'reino'];
     const lvl = levels.find((l) => meta?.[l]);
     return lvl ? `${meta[lvl]} (${lvl})` : '—';

@@ -299,7 +299,7 @@ body {
     color: #0b1c30;
     overflow-wrap: anywhere;
 
-    strong { font-weight: 600; color: #006c49; }
+    strong { font-weight: 600; color: #006c49; white-space: nowrap; flex-shrink: 0; overflow-wrap: normal; }
     &.muted { color: #94a3b8; }
   }
 

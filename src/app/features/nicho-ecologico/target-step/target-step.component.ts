@@ -254,6 +254,22 @@ export class TargetStepComponent implements OnInit {
     });
   }
 
+  /** Fuente legible de un registro. En SNIB "fuente" a veces es un UUID de
+   *  dataset o una clave de proyecto ("A003"); entonces se muestra la colección,
+   *  si la hay, y la clave queda en el tooltip. */
+  fuenteRegistro(r: { fuente?: string | null; coleccion?: string | null }): string {
+    const fuente = (r?.fuente ?? '').trim();
+    const coleccion = (r?.coleccion ?? '').trim();
+    const usable = !!coleccion && coleccion.toUpperCase() !== 'NO DISPONIBLE';
+    const opaca = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(fuente) || /^[A-Z]{1,4}\d{1,5}$/.test(fuente);
+    if ((!fuente || opaca) && usable) return coleccion;
+    return fuente || coleccion || '—';
+  }
+
+  fuenteTooltip(r: { fuente?: string | null; coleccion?: string | null }): string {
+    return [r?.fuente, r?.coleccion].map(v => (v ?? '').trim()).filter(Boolean).join(' · ');
+  }
+
   /** Tipo de registro legible (SNIB: HumanObservation; GBIF: HUMAN_OBSERVATION). */
   tipoRegistro(tipo: string | null): string {
     if (!tipo) return '—';

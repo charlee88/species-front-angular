@@ -58,26 +58,53 @@ export function buildRelationQuery(q: string, id_source: number): RelationQuery 
 }
 
 /**
- * Una consulta por fuente del navegador. Las fuentes de capas (WorldClim, DEM,
- * uso de suelo) llevan su contexto (idfuente/layer) del nodo de arranque; las
- * taxonómicas, los niveles elegidos.
+ * Niveles hijos de las fuentes de capas y el filtro del middleware que los
+ * acota: WorldClim (capa → `layer`, rango → `rango`), DEM (`categoria`) y uso
+ * de suelo (`clase_usv`) por id interno (`levels_id`). El nivel del nodo de
+ * arranque (fuente/capa/elevation_q10/usv_serie_vii) no está aquí: marcarlo
+ * equivale a toda la fuente (o capa) del contexto.
+ */
+const LAYER_CHILD_FILTERS: Record<string, string> = {
+  layer: 'layer',
+  rango: 'rango',
+  categoria: 'levels_id',
+  clase_usv: 'levels_id'
+};
+
+/**
+ * Consultas de una fuente del navegador. Las taxonómicas van en una sola
+ * consulta con los niveles elegidos. Las de capas (WorldClim, DEM, uso de
+ * suelo) llevan el contexto del nodo de arranque (idfuente/layer) y, si se
+ * marcaron hijos sueltos, una consulta por nivel acotada a esos hijos: el
+ * navegador nunca deja marcado un hijo junto con su ancestro, así que las
+ * consultas no se traslapan.
  */
 export function sourcesToRelationQueries(sources: CovariableSource[]): RelationQuery[] {
-  return sources
-    .map(src => {
-      const parts: string[] = [];
-      if (src.context?.idfuente != null) parts.push(`idfuente = ${src.context.idfuente}`);
-      if (src.context?.layer) parts.push(`layer = ${src.context.layer}`);
+  const out: RelationQuery[] = [];
+  for (const src of sources) {
+    const base: string[] = [];
+    if (src.context?.idfuente != null) base.push(`idfuente = ${src.context.idfuente}`);
+    if (src.context?.layer) base.push(`layer = ${src.context.layer}`);
 
-      if (parts.length === 0) {
-        const splist = buildSplistFrom({ levels: src.levels });
-        if (splist.length === 0) return null;
-        const qBase = buildQFromSplist(splist);
-        if (!qBase) return null;
-        parts.push(qBase);
+    if (base.length === 0) {
+      const splist = buildSplistFrom({ levels: src.levels });
+      const qBase = buildQFromSplist(splist);
+      if (qBase) out.push(buildRelationQuery(qBase, src.source_id));
+      continue;
+    }
+
+    let wholeStart = false;
+    for (const lvl of src.levels ?? []) {
+      const values = (lvl?.values ?? []).map(v => String(v).trim()).filter(Boolean);
+      if (values.length === 0) continue;
+      const filter = LAYER_CHILD_FILTERS[String(lvl.level ?? '').trim().toLowerCase()];
+      if (!filter) {
+        wholeStart = true;
+        continue;
       }
-
-      return buildRelationQuery(parts.join('; '), src.source_id);
-    })
-    .filter((item): item is RelationQuery => item !== null);
+      out.push(buildRelationQuery([...base, `${filter} = ${Array.from(new Set(values)).join(', ')}`].join('; '), src.source_id));
+    }
+    if (wholeStart) out.push(buildRelationQuery(base.join('; '), src.source_id));
+  }
+  return out;
 }

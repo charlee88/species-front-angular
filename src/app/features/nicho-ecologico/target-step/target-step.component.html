@@ -136,7 +136,7 @@
                   <tr *ngFor="let r of p.records">
                     <td>{{ r.nombre || '—' }}</td>
                     <td class="nowrap">{{ r.fecha || r.anio || ('ni.t.noDateVal' | t) }}</td>
-                    <td [title]="r.coleccion || ''">{{ r.fuente || '—' }}</td>
+                    <td [title]="fuenteTooltip(r)">{{ fuenteRegistro(r) }}</td>
                     <td>{{ tipoRegistro(r.tipo) }}</td>
                     <td>
                       <a *ngIf="r.url" [href]="r.url" target="_blank" rel="noopener noreferrer">{{ 'ni.t.moreInfo' | t }}</a>

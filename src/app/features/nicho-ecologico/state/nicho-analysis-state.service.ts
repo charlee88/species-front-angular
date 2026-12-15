@@ -279,15 +279,26 @@ export class NicheAnalysisStateService {
     return buildQFromSplist(items);
   }
 
-  /** Etiqueta legible del nodo de arranque de una covariable de capas
-   *  (WorldClim/DEM), ej. "fuente: <descripción> • <área> • bins:10". La
-   *  consulta de esas fuentes solo lleva el contexto (idfuente/layer) de ese
-   *  nodo, así que es lo que de verdad entra al análisis. */
+  /** Etiqueta legible de una covariable de capas (WorldClim/DEM/uso de suelo):
+   *  el nodo de arranque, ej. "Fuente: <descripción> • bins:10", y, si se
+   *  marcaron hijos sueltos (capas, rangos, clases), cuáles entran al análisis. */
   covarStartLabel(sourceId: number): string | null {
-    const start = this.covarNavigatorState?.states?.[sourceId]?.parentTrail?.[0];
+    const st: any = this.covarNavigatorState?.states?.[sourceId];
+    const start = st?.parentTrail?.[0];
     const label = (start?.label ?? '').toString().trim();
     if (!label) return null;
-    return start?.level ? `${this.i18n.level(start.level)}: ${label}` : label;
+    const head = start?.level ? `${this.i18n.level(start.level)}: ${label}` : label;
+
+    const sel = st?.selectedByLevel ?? {};
+    const children: string[] = [];
+    Object.keys(sel)
+      .filter(k => Number(k) >= 0)
+      .sort((a, b) => Number(a) - Number(b))
+      .forEach(k => Object.values(sel[k] ?? {}).forEach(v => children.push(String(v))));
+    if (children.length === 0) return head;
+    const shown = children.slice(0, 6).join(', ');
+    const more = children.length > 6 ? ` (+${children.length - 6})` : '';
+    return `${head} › ${shown}${more}`;
   }
 
   buildRelationQuery(q: string, id_source: number): RelationQuery {
