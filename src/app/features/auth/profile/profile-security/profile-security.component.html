@@ -37,6 +37,9 @@
         </button>
       </div>
     </label>
+    <div class="field-error" *ngIf="form.controls['newpassword'].errors?.['pattern'] && form.controls['newpassword'].touched">
+      {{ 'sec.weak' | t }}
+    </div>
     <div class="field-error" *ngIf="form.errors?.['passwordsMismatch'] && form.controls['confirmNewPassword'].touched">
       {{ 'sec.mismatch' | t }}
     </div>

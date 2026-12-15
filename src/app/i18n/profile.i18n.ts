@@ -13,7 +13,7 @@ export const PROFILE_I18N: Translations = {
     'lang.es': 'Español', 'lang.en': 'English', 'lang.pt': 'Português',
     'sec.title': 'Cambiar contraseña', 'sec.hint': 'Debe tener entre 6 y 12 caracteres, incluir mayúscula, minúscula, al menos un número y sin espacios.',
     'sec.current': 'Contraseña actual', 'sec.new': 'Nueva contraseña', 'sec.confirm': 'Confirmar nueva contraseña',
-    'sec.mismatch': 'Las contraseñas no coinciden.', 'sec.submit': 'Cambiar contraseña', 'sec.saving': 'Guardando…',
+    'sec.mismatch': 'Las contraseñas no coinciden.', 'sec.weak': 'La nueva contraseña no cumple las reglas de arriba.', 'sec.wrongCurrent': 'La contraseña actual no es correcta.', 'sec.submit': 'Cambiar contraseña', 'sec.saving': 'Guardando…',
     'sec.saved': 'Contraseña actualizada correctamente.', 'sec.error': 'No se pudo cambiar la contraseña.',
   },
   en: {
@@ -27,7 +27,7 @@ export const PROFILE_I18N: Translations = {
     'lang.es': 'Español', 'lang.en': 'English', 'lang.pt': 'Português',
     'sec.title': 'Change password', 'sec.hint': 'It must have 6 to 12 characters, an uppercase letter, a lowercase letter, at least one number and no spaces.',
     'sec.current': 'Current password', 'sec.new': 'New password', 'sec.confirm': 'Confirm new password',
-    'sec.mismatch': 'Passwords do not match.', 'sec.submit': 'Change password', 'sec.saving': 'Saving…',
+    'sec.mismatch': 'Passwords do not match.', 'sec.weak': 'The new password does not meet the rules above.', 'sec.wrongCurrent': 'The current password is incorrect.', 'sec.submit': 'Change password', 'sec.saving': 'Saving…',
     'sec.saved': 'Password updated.', 'sec.error': 'The password could not be changed.',
   },
   pt: {
@@ -41,7 +41,7 @@ export const PROFILE_I18N: Translations = {
     'lang.es': 'Español', 'lang.en': 'English', 'lang.pt': 'Português',
     'sec.title': 'Alterar senha', 'sec.hint': 'Deve ter entre 6 e 12 caracteres, incluir letra maiúscula, minúscula, pelo menos um número e sem espaços.',
     'sec.current': 'Senha atual', 'sec.new': 'Nova senha', 'sec.confirm': 'Confirmar nova senha',
-    'sec.mismatch': 'As senhas não coincidem.', 'sec.submit': 'Alterar senha', 'sec.saving': 'Salvando…',
+    'sec.mismatch': 'As senhas não coincidem.', 'sec.weak': 'A nova senha não cumpre as regras acima.', 'sec.wrongCurrent': 'A senha atual não está correta.', 'sec.submit': 'Alterar senha', 'sec.saving': 'Salvando…',
     'sec.saved': 'Senha atualizada.', 'sec.error': 'Não foi possível alterar a senha.',
   },
 };

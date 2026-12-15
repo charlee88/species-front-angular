@@ -3,6 +3,7 @@ import { I18nService, TranslatePipe } from 'taxon-shared';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { PASSWORD_PATTERN } from '../../../../core/auth/password-rules';
 
 function passwordsMatchValidator(group: FormGroup): ValidationErrors | null {
   const newpassword = group.get('newpassword')?.value;
@@ -31,11 +32,13 @@ export class ProfileSecurityComponent {
     this.form = this.fb.group(
       {
         oldpassword: ['', [Validators.required]],
-        newpassword: ['', [Validators.required]],
+        newpassword: ['', [Validators.required, Validators.pattern(PASSWORD_PATTERN)]],
         confirmNewPassword: ['', [Validators.required]],
       },
       { validators: passwordsMatchValidator }
     );
+    // Un error del intento anterior no debe quedarse junto al nuevo.
+    this.form.valueChanges.subscribe(() => { this.errorMessage = null; this.successMessage = null; });
   }
 
   submit(): void {
@@ -56,12 +59,15 @@ export class ProfileSecurityComponent {
     this.auth.changePassword({ email: user.email, oldpassword: oldpassword!, newpassword: newpassword! }).subscribe({
       next: () => {
         this.submitting = false;
+        this.form.reset(); // antes del mensaje: reset dispara valueChanges, que lo borraría
         this.successMessage = this.i18n.t('sec.saved');
-        this.form.reset();
       },
       error: (msg) => {
         this.submitting = false;
-        this.errorMessage = typeof msg === 'string' ? msg : this.i18n.t('sec.error');
+        // auth_backend responde "Error en la contraseña de recuperación" cuando la
+        // contraseña actual no coincide: se traduce a algo que el usuario entienda.
+        const raw = typeof msg === 'string' ? msg : '';
+        this.errorMessage = /recuperaci/i.test(raw) ? this.i18n.t('sec.wrongCurrent') : (raw || this.i18n.t('sec.error'));
       },
     });
   }

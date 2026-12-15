@@ -166,6 +166,7 @@ export class ProfileHistoryComponent implements OnInit {
   }
 
   remove(row: AnalysisHistoryRow): void {
+    if (!window.confirm(this.i18n.t('hist.confirmDelete'))) return;
     this.history.remove(row.id).subscribe({
       next: () => {
         this.rows = this.rows.filter((r) => r.id !== row.id);

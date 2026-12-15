@@ -164,7 +164,7 @@ export class TargetStepComponent implements OnInit {
       taxonomy: this.state.taxonSel.levels ?? []
     };
 
-    const onSuccess = (data: { cell_id: number; occ: number }[], summary?: OccSummary | null) => {
+    const onSuccess = (data: { cell_id: number; occ: number; in_region?: boolean }[], summary?: OccSummary | null) => {
       this.state.occValues = data ?? [];
       // Mapa nuevo: las celdas borradas del anterior ya no aplican.
       this.state.excludedCells = [];
@@ -172,7 +172,9 @@ export class TargetStepComponent implements OnInit {
       this.state.cellDeleteMode = false;
       this.state.occSummary = summary
         ? { ...summary }
-        : { species: null, occurrences: null, cells: (data ?? []).length };
+        // Colección propia: sin resumen del servidor; cuentan solo las celdas de la
+        // región (in_region), igual que en el análisis.
+        : { species: null, occurrences: null, cells: (data ?? []).filter(d => d.in_region !== false).length };
       this.state.runStamp++;
       this.state.isAnalyzingOcc = false;
       this.state.targetMapGenerated = true;

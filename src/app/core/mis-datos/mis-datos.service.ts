@@ -36,9 +36,9 @@ export class MisDatosService {
 
   /** Celdas ocupadas por una colección propia, para usarla como target o
    *  covariable en Nicho Ecológico (misma forma que OccService.getOccOnMap). */
-  getCells(id_data: number, gridId: number): Observable<{ cell_id: number; occ: number }[]> {
+  getCells(id_data: number, gridId: number): Observable<{ cell_id: number; occ: number; in_region?: boolean }[]> {
     return this.http
-      .post<{ status: number; data: { cell_id: number; occ: number }[] }>(`${BASE_URL}/getThirdPartyCells`, {
+      .post<{ status: number; data: { cell_id: number; occ: number; in_region?: boolean }[] }>(`${BASE_URL}/getThirdPartyCells`, {
         sessionid: this.auth.sessionIdOrNull,
         id_data,
         grid_id: gridId,

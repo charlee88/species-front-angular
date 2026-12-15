@@ -3,11 +3,11 @@ import { I18nService, TranslatePipe } from 'taxon-shared';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { PASSWORD_PATTERN } from '../../../core/auth/password-rules';
 import { AuthService } from '../../../core/auth/auth.service';
 
 // Mismas reglas que valida auth_backend (src/controllers/auth.js post_register):
 // 6-12 caracteres, mayúscula, minúscula, dígito, sin espacios.
-const PASSWORD_PATTERN = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)\S{6,12}$/;
 
 @Component({
   selector: 'app-register',

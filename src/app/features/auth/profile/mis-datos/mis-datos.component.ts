@@ -309,6 +309,7 @@ export class MisDatosComponent implements OnInit {
   }
 
   remove(row: DataCollectionRow): void {
+    if (!window.confirm(this.i18n.t('data.confirmDelete', { name: row.nombre_datos }))) return;
     this.misDatos.remove(row.id).subscribe({
       next: () => {
         this.collections = this.collections.filter((c) => c.id !== row.id);
